@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iCHEX Staffing Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAFAF8; --card:#FFFFFF; --ink:#16211F; --muted:#5C6B68;
+    --line:#E4E7E4; --sq:#8A93A6; --sq-dark:#4A5468;
+    --auto:#0C8A7B; --auto-soft:#E3F3F0; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.5;padding:24px 16px 64px}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1,h2,h3,.num{font-family:'Space Grotesk',sans-serif}
+  header{margin-bottom:18px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--auto);font-weight:600;margin-bottom:6px}
+  h1{font-size:clamp(24px,4vw,32px);font-weight:600;line-height:1.15}
+  .sub{color:var(--muted);margin-top:8px;max-width:640px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  .tbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink)}
+  .tbtn:hover{border-color:var(--auto);color:var(--auto)}
+  .tbtn.on{background:var(--auto);border-color:var(--auto);color:#fff}
+  .savestate{font-size:12px;color:var(--muted);align-self:center}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+  .card h2{font-size:15px;font-weight:600;margin-bottom:6px}
+  .card .sub2{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .kpi .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi .num{font-size:clamp(20px,2.6vw,28px);font-weight:700;margin-top:4px}
+  .kpi.auto .num{color:var(--auto)}
+  .kpi .cmp{font-size:12px;color:var(--muted);margin-top:2px}
+  /* scenarios */
+  .scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .scard{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;cursor:pointer;background:var(--card);text-align:left;font:inherit;transition:border-color .15s}
+  .scard:hover{border-color:var(--auto)}
+  .scard.active{border-color:var(--auto);box-shadow:0 0 0 2px var(--auto-soft)}
+  .scard .snm{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+  .scard .snm .pill{font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:var(--auto-soft);color:var(--auto);border-radius:99px;padding:2px 8px}
+  .scard .sdesc{font-size:12px;color:var(--muted);margin:4px 0 8px}
+  .scard .snum{font-family:'Space Grotesk';font-weight:700;font-size:20px;color:var(--auto)}
+  .scard .snum small{font-size:12px;color:var(--muted);font-weight:500;font-family:'Inter'}
+  /* mode toggle & packages */
+  .modes{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:fit-content;margin-bottom:14px}
+  .modes button{border:none;background:var(--card);padding:8px 16px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted)}
+  .modes button.on{background:var(--auto);color:#fff}
+  .pkg{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .pkg-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .pkg-head input.pnm{flex:1;min-width:160px;border:1px solid transparent;background:transparent;font:inherit;font-weight:600;padding:4px 6px;border-radius:6px}
+  .pkg-head input.pnm:hover,.pkg-head input.pnm:focus{border-color:var(--line);background:var(--card)}
+  .pkg-head label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .pkg-head input.cand{width:90px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:'Space Grotesk';font-weight:500;font-size:14px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chk{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:4px 11px;background:var(--card);cursor:pointer;color:var(--muted);font:inherit;font-size:12px}
+  .chk.on{background:var(--auto-soft);border-color:var(--auto);color:var(--auto);font-weight:600}
+  /* table */
+  .tblwrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:1020px}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+  th.grp-sq{color:var(--sq-dark)} th.grp-auto{color:var(--auto)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+  td input[type=number]{width:88px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-family:'Space Grotesk';font-weight:500;font-size:14px}
+  td input[type=number]:disabled{background:var(--paper);color:var(--muted);border-style:dashed}
+  td input.nm{width:190px;font-family:'Inter';font-weight:500;border:1px solid transparent;background:transparent}
+  td input.nm:hover,td input.nm:focus{border-color:var(--line);background:var(--card)}
+  input:focus-visible{outline:2px solid var(--auto);outline-offset:1px}
+  td .fte{font-family:'Space Grotesk';font-weight:600}
+  td .fte.a{color:var(--auto)}
+  td .red{font-size:12px;color:var(--muted)}
+  .bar{height:6px;border-radius:99px;background:var(--line);width:110px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--auto);border-radius:99px}
+  tr.total td{border-bottom:none;border-top:2px solid var(--ink);font-weight:600;padding-top:10px}
+  .rowbtn{border:none;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
+  .rowbtn:hover{background:var(--auto-soft);color:var(--auto)}
+  .addbtn{margin-top:12px;border:1px dashed var(--line);background:none;border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;color:var(--auto);cursor:pointer}
+  .addbtn:hover{background:var(--auto-soft)}
+  /* levers */
+  .levers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:500;margin-bottom:6px}
+  .field label .val{font-family:'Space Grotesk';font-weight:600;font-size:14px;color:var(--auto)}
+  input[type=range]{width:100%;accent-color:var(--auto);height:22px}
+  .field input[type=number]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-family:'Space Grotesk';font-weight:500}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  /* dots */
+  .people{display:flex;flex-direction:column;gap:18px}
+  .row-lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:8px}
+  .row-lbl .fteh{font-family:'Space Grotesk'}
+  .dots{display:flex;flex-wrap:wrap;gap:5px}
+  .dot{width:18px;height:18px;border-radius:5px 5px 8px 8px;position:relative;transition:background .25s,opacity .25s}
+  .dot::after{content:'';position:absolute;top:3px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:var(--card)}
+  .dot.sq{background:var(--sq)} .dot.auto{background:var(--auto)}
+  .dot.gone{background:var(--line);opacity:.55} .dot.gone::after{background:var(--paper)}
+  .dot.part{background:linear-gradient(90deg,var(--auto) 50%,var(--line) 50%)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:14px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:4px;display:inline-block}
+  .save-line{margin-top:18px;padding:14px 16px;border-radius:var(--radius);background:var(--auto-soft);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .save-line .num{font-size:clamp(20px,2.6vw,26px);font-weight:700;color:var(--auto)}
+  .save-line .lbl{font-size:13px;font-weight:600}
+  .bench{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .chip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--card);color:var(--muted)}
+  .chip b{color:var(--ink);font-family:'Space Grotesk'}
+  .note{font-size:12px;color:var(--muted);margin-top:14px}
+  /* chart & 3yr */
+  .chart{width:100%;height:auto}
+  .payback-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+  .payback-meta b{font-family:'Space Grotesk'}
+  table.yrs{min-width:0;margin-top:6px}
+  table.yrs td,table.yrs th{padding:8px 12px}
+  table.yrs td{font-family:'Space Grotesk';font-weight:500}
+  table.yrs td.pos{color:var(--auto);font-weight:600}
+  /* tornado */
+  .torn{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .trow{display:grid;grid-template-columns:200px 1fr 90px;align-items:center;gap:10px;font-size:13px}
+  @media(max-width:640px){.trow{grid-template-columns:130px 1fr 80px}}
+  .ttrack{position:relative;height:14px;background:var(--paper);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .tbar{position:absolute;top:0;height:100%}
+  .tbar.pos{background:var(--auto)} .tbar.neg{background:var(--sq)}
+  .tval{font-family:'Space Grotesk';font-weight:600;text-align:right}
+  /* presentation mode */
+  body.present .inputonly{display:none}
+  body.present .sub2{display:none}
+  .present-note{display:none;font-size:13px;color:var(--muted);margin-bottom:16px}
+  body.present .present-note{display:block}
+  @media print{
+    .toolbar,.inputonly,.aibtn,.addbtn,.rowbtn{display:none!important}
+    body{padding:0}
+    .card,.kpi{border-color:#ccc;break-inside:avoid}
+  }
+  @media (prefers-reduced-motion: reduce){.dot{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">iCHEX · Staffing Intelligence · AMS PES · Headcount View</div>
+      <h1>Status quo vs automated staffing, by check type</h1>
+    </div>
+    <div class="toolbar">
+      <button class="tbtn" id="lockBtn">Assumptions locked</button>
+      <button class="tbtn" id="presentBtn">Presentation mode</button>
+      <button class="tbtn" id="printBtn">Print / PDF</button>
+      <button class="tbtn" id="resetBtn">Reset to defaults</button>
+      <span class="savestate" id="saveState"></span>
+    </div>
+  </header>
+  <p class="present-note">Assumptions summary: <span id="presSummary"></span></p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Status quo FTE</div><div class="num" id="kSq">—</div><div class="cmp" id="kSqHc"></div></div>
+    <div class="kpi auto"><div class="lbl">Automated FTE</div><div class="num" id="kAuto">—</div><div class="cmp" id="kAutoHc"></div></div>
+    <div class="kpi auto"><div class="lbl">Headcount reduction</div><div class="num" id="kRed">—</div><div class="cmp" id="kRedF"></div></div>
+    <div class="kpi auto"><div class="lbl">Output per head</div><div class="num" id="kOph">—</div><div class="cmp">vs status quo</div></div>
+    <div class="kpi auto"><div class="lbl">3-year staffing saving</div><div class="num" id="k3y">—</div><div class="cmp">with volume growth</div></div>
+  </div>
+
+  <div class="card" style="border-color:var(--auto);box-shadow:0 0 0 2px var(--auto-soft)">
+    <h2>Your team cost <span class="tag" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:var(--auto-soft);color:var(--auto);padding:2px 8px;border-radius:99px;font-family:Inter">AMS input</span></h2>
+    <p class="sub2" style="display:block!important">We don't assume your cost base — plug in your own numbers and the whole model recalculates. Fully loaded means salary plus on-costs, management and overheads.</p>
+    <div class="levers">
+      <div class="field"><label for="cost">Fully loaded cost per FTE / year (£)</label><input type="number" id="cost" value="25000" min="10000" step="1000"><div class="hint">Illustrative placeholder — replace with your own figure.</div></div>
+      <div class="field"><label for="hrs">Productive hours per FTE / month</label><input type="number" id="hrs" value="140" min="80" max="180"><div class="hint">Contracted hours less leave, training and admin.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Scenario</h2>
+    <p class="sub2">Scenario adjustments apply only to products with a residual manual path — anything at 100% touchless is architecturally touchless and stays there in every scenario.</p>
+    <div class="scen" id="scen"></div>
+  </div>
+
+  <div class="card inputonly lockable">
+    <h2>Volume source</h2>
+    <p class="sub2">Enter check volumes directly, or drive them from candidate packages — the language most prospects actually use. In package mode, check volumes are computed from candidates × package composition.</p>
+    <div class="modes">
+      <button id="mDirect">Direct check volumes</button>
+      <button id="mPkg">Candidate packages</button>
+    </div>
+    <div id="pkgArea" style="display:none">
+      <div id="pkgList"></div>
+      <button class="addbtn" id="addPkg">+ Add package</button>
+    </div>
+  </div>
+
+  <div class="card lockable">
+    <h2>Product-level assumptions <span class="lockflag" style="font-weight:400;color:var(--muted);font-size:12px"></span></h2>
+    <p class="sub2">Status quo columns describe the manual process today. Each product uses one of two automation models: Auto-close (a % of checks complete with zero human touch; the rest route to manual review) or Efficiency (every check is still human-handled, but the end-to-end process time reduces by the stated % — used for referencing, where automation streamlines chasing and evidence-gathering rather than eliminating the human step). Products at 100% auto-close never fall to a coordinator.</p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Check type</th>
+            <th class="grp-sq">Vol / month</th>
+            <th class="grp-sq">Manual mins</th>
+            <th class="grp-auto">Automation model &amp; %</th>
+            <th class="grp-auto">Auto-closed / mo</th>
+            <th class="grp-sq">Manual review / mo</th>
+            <th class="grp-sq">Review mins</th>
+            <th class="grp-sq">SQ FTE</th>
+            <th class="grp-auto">Auto FTE</th>
+            <th class="grp-auto">Reduction</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot>
+          <tr class="total">
+            <td>Total</td>
+            <td id="tVol"></td><td></td><td id="tTouch"></td>
+            <td><span class="fte a" id="tAC"></span></td>
+            <td><span class="fte" id="tMR"></span></td><td></td>
+            <td><span class="fte" id="tSq"></span></td>
+            <td><span class="fte a" id="tAuto"></span></td>
+            <td id="tRed"></td><td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <button class="addbtn" id="add">+ Add check type</button>
+  </div>
+
+  <div class="card lockable">
+    <h2>Final quality check <span style="font-weight:400;color:var(--muted);font-size:13px">· once per report, at case completion</span></h2>
+    <p class="sub2">Applied once at the end of the process, not per check — one report per candidate (11,286 p.a. per AMS forecast). In package mode, reports per month derive from total candidates.</p>
+    <div class="levers">
+      <div class="field"><label for="qcVol">Reports / month</label><input type="number" id="qcVol" min="0" step="100"></div>
+      <div class="field"><label for="qcMins">Manual QC mins / report</label><input type="number" id="qcMins" min="0" max="120" step="0.5"></div>
+      <div class="field"><label for="qcPass">Auto-pass % <span class="val" id="qcPassV"></span></label><input type="range" id="qcPass" min="0" max="100" step="1"></div>
+      <div class="field"><label for="qcRev">Review mins / flagged report</label><input type="number" id="qcRev" min="0" max="120" step="0.5"></div>
+    </div>
+    <div class="payback-meta" style="margin-top:14px">
+      <span>Auto-passed: <b id="qcAC">—</b> / mo</span>
+      <span>To review: <b id="qcMR">—</b> / mo</span>
+      <span>SQ FTE: <b id="qcSq">—</b></span>
+      <span>Auto FTE: <b style="color:var(--auto)" id="qcAu">—</b></span>
+    </div>
+  </div>
+
+  <div class="card inputonly lockable">
+    <h2>Global levers</h2>
+    <div class="levers">
+      <div class="field"><label for="rampM">Ramp duration (months) <span class="val" id="rampMV"></span></label><input type="range" id="rampM" min="1" max="18" step="1" value="6"></div>
+      <div class="field"><label for="growth">Volume growth (% p.a.) <span class="val" id="growthV"></span></label><input type="range" id="growth" min="-20" max="50" step="1" value="10"><div class="hint">Applied to years 2 and 3 of the business case.</div></div>
+      <div class="field"><label for="floor">Retained roles floor <span class="val" id="floorV"></span></label><input type="range" id="floor" min="0" max="40" step="1" value="10"><div class="hint">% of status quo heads retained regardless.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ramp &amp; 3-year staffing saving</h2>
+    <p class="sub2">Cumulative staffing cost saving over 36 months, including automation ramp and volume growth. Platform commercials are deliberately excluded — this view isolates the headcount effect.</p>
+    <svg id="chart" class="chart" viewBox="0 0 720 240" role="img" aria-label="Cumulative net saving over 36 months"></svg>
+    <div class="payback-meta">
+      <span>Blended auto-close: <b id="blendTxt">—</b></span>
+    </div>
+    <div class="tblwrap">
+      <table class="yrs">
+        <thead><tr><th></th><th>Year 1</th><th>Year 2</th><th>Year 3</th><th>Total</th></tr></thead>
+        <tbody id="yrsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>What moves the answer</h2>
+    <p class="sub2">Sensitivity of the steady-state annual saving to a ±10% swing in each assumption. The longest bars are the assumptions to validate hardest before committing numbers to a client.</p>
+    <div class="torn" id="torn"></div>
+  </div>
+
+  <div class="card">
+    <h2>Headcount picture <span style="font-weight:400;color:var(--muted);font-size:13px">· 1 block = 1 FTE</span></h2>
+    <div class="people">
+      <div><div class="row-lbl"><span>Status quo</span><span class="fteh" id="rowSq"></span></div><div class="dots" id="dotsSq"></div></div>
+      <div><div class="row-lbl"><span>With iCHEX automation</span><span class="fteh" id="rowAuto"></span></div><div class="dots" id="dotsAuto"></div></div>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--sq)"></span>Status quo FTE</span>
+      <span><span class="sw" style="background:var(--auto)"></span>Retained FTE</span>
+      <span><span class="sw" style="background:var(--line)"></span>Released capacity</span>
+    </div>
+    <div class="save-line"><span><span class="lbl">Annual staffing cost saving (steady state)</span><br><span style="font-size:12px;color:var(--muted)" id="kSaveSub"></span></span><span class="num" id="kSave">—</span></div>
+    <div class="bench">
+      <span class="chip">iCHEX deployment benchmarks:</span>
+      <span class="chip"><b>26.4%</b> cost saving</span>
+      <span class="chip"><b>20.3%</b> net headcount reduction</span>
+      <span class="chip"><b>+46%</b> output per head</span>
+      <span class="chip"><b>79.7%</b> headcount at full ramp</span>
+    </div>
+  </div>
+  </div>
+
+  <p class="note">Model logic per product: SQ FTE = volume × manual mins ÷ 60 ÷ productive hours. Auto FTE applies exception handling time to the non-touchless share (final QC is modelled once per report at case completion); scenario multipliers adjust products with a residual manual path only; totals are subject to the retained-roles floor. Your edits auto-save in this browser session. Default profiles are indicative — validate against deployment actuals before external use.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const gbp = n => '£' + Math.round(n).toLocaleString('en-GB');
+let uid = 1; const newId = () => 'c' + (uid++);
+
+// ---------- state ----------
+const DEFAULTS = () => {
+  const mk = (name,vol,mins,touch,exc,mode) => ({id:newId(),name,vol,mins,touch,exc,mode:mode||'ac'});
+  // Monthly volumes from AMS forecast annual volumes (Revised Commercials Aug 2026 v2 — 11,286 candidates p.a.)
+  const rows = [
+    mk('Digital ID / Right to Work (incl. MRZ)',348,8,100,6),
+    mk('DBS / Disclosure Scotland / AccessNI',245,10,90,8),
+    mk('Referencing (employment, education, personal)',941,25,30,15,'eff'),
+    mk('Qualification / credential verification',5,20,30,14,'eff'),
+    mk('Adverse financial & CIFAS',64,8,100,6),
+    mk('Directorships, sanctions/PEP & adverse media',77,9,100,7),
+    mk('Document e-signature',52,2,100,3),
+    mk('International criminal checks (overseas)',50,30,100,20),
+  ];
+  const byName = n => rows.find(r=>r.name.startsWith(n)).id;
+  const packages = [
+    {id:newId(),name:'AMS PES candidate',cand:940,inc:[byName('Digital ID'),byName('Referencing'),byName('Document')]},
+    {id:newId(),name:'Criminal check cohort',cand:245,inc:[byName('DBS')]},
+    {id:newId(),name:'Enhanced due diligence cohort',cand:77,inc:[byName('Adverse financial'),byName('Directorships')]},
+  ];
+  return {rows, packages, mode:'direct', activeScen:'exp', locked:true,
+    qc:{vol:941, mins:12, pass:50, rev:10},
+    globals:{hrs:140,cost:25000,rampM:6,growth:10,floor:10}};
+};
+let S = DEFAULTS();
+
+const SCENARIOS = [
+  {key:'cons', name:'Conservative', desc:'Partially-manual products: touchless cut 20%, exceptions 20% longer, higher retained floor. Fully touchless products unaffected.', touchM:0.80, excM:1.20, floorAdd:5},
+  {key:'exp',  name:'Expected',     desc:'Base assumptions as entered in the product table.', touchM:1.00, excM:1.00, floorAdd:0},
+  {key:'str',  name:'Stretch',      desc:'Mature adoption: partially-manual touchless up 8% (capped 98%), exceptions 10% faster.', touchM:1.08, excM:0.90, floorAdd:-3},
+];
+
+// ---------- persistence ----------
+const STORAGE_KEY='ichex-staffing-v9h-headcount';
+let saveTimer=null;
+function persist(){
+  $('saveState').textContent='Saving…';
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+      $('saveState').textContent='Saved';
+    }catch(e){ $('saveState').textContent=''; }
+  },600);
+}
+function restore(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const loaded = JSON.parse(raw);
+      if(loaded && loaded.rows && loaded.globals && loaded.qc){ S = loaded; if(typeof S.locked==='undefined') S.locked=true;
+        // keep uid ahead of any restored ids
+        const nums=[...S.rows,...S.packages].map(x=>+String(x.id).replace('c',''))
+          .filter(n=>!isNaN(n)); if(nums.length) uid=Math.max(...nums)+1;
+      }
+    }
+  }catch(e){/* fresh start */}
+  fullRender();
+}
+
+// ---------- volume derivation ----------
+function effVol(r){
+  if(S.mode!=='pkg') return r.vol;
+  return S.packages.reduce((s,p)=> s + (p.inc.includes(r.id)? (+p.cand||0):0), 0);
+}
+
+// ---------- engine ----------
+function params(scenKey){
+  const s = SCENARIOS.find(x=>x.key===scenKey), g=S.globals;
+  return {hrs:g.hrs||140, cost:g.cost||35000, inc:0, lic:0, licFree:0, uat:0, credit:0, impl:0, rampM:g.rampM, growth:(g.growth||0)/100,
+    qa:0, floor:Math.max(0,g.floor+s.floorAdd)/100, touchM:s.touchM, excM:s.excM};
+}
+function reportsPerMonth(){
+  if(S.mode==='pkg') return S.packages.reduce((s,p)=>s+(+p.cand||0),0);
+  return S.qc.vol;
+}
+function totals(p, ramp=1, volMult=1, minsMult=1){
+  let sqT=0, auT=0, volT=0, touchW=0, per=[];
+  S.rows.forEach(r=>{
+    const vol = effVol(r) * volMult;
+    const mins = r.mins * minsMult;
+    const sq = vol * mins / 60 / p.hrs;
+    let au, touch;
+    if(r.mode==='eff'){
+      // Efficiency model: every check is still human-handled, but faster end to end
+      const eff = Math.min(90, r.touch * p.touchM)/100;
+      const autoFull = mins * (1 - eff);
+      const avg = mins - ramp*(mins - autoFull);
+      au = vol * avg / 60 / p.hrs;
+      touch = 0;
+    } else {
+      touch = r.touch >= 100 ? 1 : Math.min(98, r.touch * p.touchM)/100;
+      const exc = r.exc * p.excM;
+      const autoFull = touch*p.qa + (1-touch)*exc;
+      const avg = mins - ramp*(mins - Math.min(autoFull, mins));
+      au = vol * avg / 60 / p.hrs;
+    }
+    sqT+=sq; auT+=au; volT+=vol; touchW+=vol*touch; per.push({sq,au,vol,touch,mode:r.mode});
+  });
+  // Final QC — one activity per report at case completion
+  const qVol = reportsPerMonth() * volMult;
+  const qMins = S.qc.mins * minsMult;
+  const qPass = S.qc.pass >= 100 ? 1 : Math.min(98, S.qc.pass * p.touchM)/100;
+  const qRev = S.qc.rev * p.excM;
+  const qcSq = qVol * qMins / 60 / p.hrs;
+  const qcAutoFull = (1-qPass) * qRev;
+  const qcAvg = qMins - ramp*(qMins - Math.min(qcAutoFull, qMins));
+  const qcAu = qVol * qcAvg / 60 / p.hrs;
+  sqT += qcSq; auT += qcAu;
+  auT = Math.max(auT, sqT*p.floor);
+  return {sqT,auT,volT,blendedTouch:volT?touchW/volT:0,per,
+    qc:{sq:qcSq,au:qcAu,vol:qVol,pass:qPass}};
+}
+
+// ---------- render: packages ----------
+function renderPkgs(){
+  $('pkgArea').style.display = S.mode==='pkg'? 'block':'none';
+  $('mDirect').className = S.mode==='direct'?'on':'';
+  $('mPkg').className = S.mode==='pkg'?'on':'';
+  if(S.mode!=='pkg') return;
+  $('pkgList').innerHTML = S.packages.map(p=>`
+    <div class="pkg" data-pid="${p.id}">
+      <div class="pkg-head">
+        <input class="pnm" type="text" value="${p.name.replace(/"/g,'&quot;')}" data-pk="name">
+        <label>Candidates / month <input class="cand" type="number" min="0" step="50" value="${p.cand}" data-pk="cand"></label>
+        <button class="rowbtn" data-pdel="${p.id}" aria-label="Remove package">×</button>
+      </div>
+      <div class="chips">${S.rows.map(r=>`<button class="chk ${p.inc.includes(r.id)?'on':''}" data-chk="${r.id}">${r.name.split('(')[0].trim()}</button>`).join('')}</div>
+    </div>`).join('');
+  if(typeof applyLock==='function') applyLock();
+}
+$('pkgList').addEventListener('input', e=>{
+  const pkgEl=e.target.closest('[data-pid]'); if(!pkgEl) return;
+  const p=S.packages.find(x=>x.id===pkgEl.dataset.pid);
+  if(e.target.dataset.pk==='name') p.name=e.target.value;
+  if(e.target.dataset.pk==='cand') p.cand=+e.target.value||0;
+  calc(); persist();
+});
+$('pkgList').addEventListener('click', e=>{
+  if(e.target.dataset.pdel){ S.packages=S.packages.filter(p=>p.id!==e.target.dataset.pdel); renderPkgs(); calc(); persist(); return; }
+  if(e.target.dataset.chk){
+    const p=S.packages.find(x=>x.id===e.target.closest('[data-pid]').dataset.pid);
+    const id=e.target.dataset.chk;
+    p.inc = p.inc.includes(id)? p.inc.filter(x=>x!==id) : [...p.inc,id];
+    e.target.classList.toggle('on'); calc(); persist();
+  }
+});
+$('addPkg').addEventListener('click', ()=>{ S.packages.push({id:newId(),name:'New package',cand:500,inc:[]}); renderPkgs(); calc(); persist(); });
+$('mDirect').addEventListener('click', ()=>{ S.mode='direct'; syncQc(); renderPkgs(); renderTable(); persist(); });
+$('mPkg').addEventListener('click', ()=>{ S.mode='pkg'; syncQc(); renderPkgs(); renderTable(); persist(); });
+
+// ---------- render: table ----------
+const tbody=$('tbody');
+function renderTable(){
+  const pkg = S.mode==='pkg';
+  tbody.innerHTML = S.rows.map((r,i)=>`
+    <tr>
+      <td><input class="nm" type="text" value="${r.name.replace(/"/g,'&quot;')}" data-k="name" data-i="${i}"></td>
+      <td><input type="number" value="${effVol(r)}" min="0" step="100" data-k="vol" data-i="${i}" ${pkg?'disabled title="Derived from packages"':''}></td>
+      <td><input type="number" value="${r.mins}" min="0" max="120" step="0.5" data-k="mins" data-i="${i}"></td>
+      <td><div style="display:flex;flex-direction:column;gap:4px"><select data-k="mode" data-i="${i}" style="border:1px solid var(--line);border-radius:6px;padding:3px 4px;font:inherit;font-size:11px;color:var(--muted)"><option value="ac" ${r.mode!=='eff'?'selected':''}>Auto-close</option><option value="eff" ${r.mode==='eff'?'selected':''}>Efficiency</option></select><input type="number" value="${r.touch}" min="0" max="100" step="1" data-k="touch" data-i="${i}"></div></td>
+      <td><span class="fte a" id="ac${i}"></span></td>
+      <td><span class="fte" style="color:var(--sq-dark)" id="mr${i}"></span></td>
+      <td><input type="number" value="${r.exc}" min="0" max="120" step="0.5" data-k="exc" data-i="${i}"></td>
+      <td><span class="fte" id="sq${i}"></span></td>
+      <td><span class="fte a" id="au${i}"></span></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="bar"><i id="bar${i}"></i></div><span class="red" id="rd${i}"></span></div></td>
+      <td><button class="rowbtn" data-del="${i}" aria-label="Remove ${r.name}">×</button></td>
+    </tr>`).join('');
+  calc();
+  if(typeof applyLock==='function') applyLock();
+}
+tbody.addEventListener('change', e=>{ if(e.target.dataset.k==='mode'){ S.rows[+e.target.dataset.i].mode=e.target.value; calc(); persist(); } });
+tbody.addEventListener('input', e=>{
+  const k=e.target.dataset.k, i=+e.target.dataset.i;
+  if(k===undefined) return;
+  S.rows[i][k] = (k==='name'||k==='mode')? e.target.value : (+e.target.value||0);
+  calc(); persist();
+});
+tbody.addEventListener('click', e=>{
+  if(e.target.dataset.del!==undefined){
+    const id=S.rows[+e.target.dataset.del].id;
+    S.rows.splice(+e.target.dataset.del,1);
+    S.packages.forEach(p=>p.inc=p.inc.filter(x=>x!==id));
+    renderPkgs(); renderTable(); persist();
+  }
+});
+$('add').addEventListener('click', ()=>{ S.rows.push({id:newId(),name:'New check type',vol:1000,mins:15,touch:60,exc:12}); renderPkgs(); renderTable(); persist(); });
+
+// ---------- final QC ----------
+[['qcVol','vol'],['qcMins','mins'],['qcPass','pass'],['qcRev','rev']].forEach(([el,key])=>{
+  $(el).addEventListener('input', ()=>{ S.qc[key]=+$(el).value; calc(); persist(); });
+});
+function syncQc(){
+  $('qcVol').value=reportsPerMonth(); $('qcVol').disabled = S.mode==='pkg';
+  $('qcVol').title = S.mode==='pkg'? 'Derived from package candidates':'';
+  $('qcMins').value=S.qc.mins; $('qcPass').value=S.qc.pass; $('qcRev').value=S.qc.rev;
+}
+
+// ---------- global levers ----------
+[['hrs','hrs'],['cost','cost'],['rampM','rampM'],['growth','growth'],['floor','floor']].forEach(([el,key])=>{
+  $(el).addEventListener('input', ()=>{ S.globals[key]=+$(el).value; calc(); persist(); });
+});
+function syncLevers(){
+  const g=S.globals;
+  $('hrs').value=g.hrs; $('cost').value=g.cost;
+  $('rampM').value=g.rampM; $('growth').value=g.growth; $('floor').value=g.floor;
+}
+
+// ---------- scenarios ----------
+function renderScenarios(){
+  $('scen').innerHTML = SCENARIOS.map(s=>{
+    const p=params(s.key), t=totals(p);
+    const red=t.sqT?1-t.auT/t.sqT:0, save=(t.sqT-t.auT)*p.cost - (p.lic*12+p.uat-p.credit-p.inc*12);
+    return `<button class="scard ${s.key===S.activeScen?'active':''}" data-s="${s.key}">
+      <div class="snm">${s.name} ${s.key===S.activeScen?'<span class="pill">Active</span>':''}</div>
+      <div class="sdesc">${s.desc}</div>
+      <div class="snum">${(red*100).toFixed(1)}% <small>headcount · ${gbp(save)}/yr</small></div>
+    </button>`;
+  }).join('');
+}
+$('scen').addEventListener('click', e=>{
+  const b=e.target.closest('[data-s]');
+  if(b){ S.activeScen=b.dataset.s; calc(); persist(); }
+});
+
+// ---------- chart & 3yr ----------
+function drawChart(p){
+  const W=720,H=240,L=54,R=12,T=14,B=30, months=36;
+  const pts=[]; let cum=-p.impl; let payM=null;
+  const yearStaff=[0,0,0];
+  for(let m=1;m<=months;m++){
+    const ramp=Math.min(1,m/p.rampM);
+    const yIdx=Math.floor((m-1)/12);
+    const volMult=Math.pow(1+p.growth,yIdx);
+    const t=totals(p,ramp,volMult);
+    const sqNow=totals(p,0,volMult).sqT; // status quo scales with volume too
+    const mStaff=(sqNow-t.auT)*p.cost/12;
+    yearStaff[yIdx]+=mStaff;
+    const licLive = m > p.licFree; // licence and credit both commence after the licence-free period
+    const mNet = mStaff - (licLive? p.lic : 0) + (licLive? p.credit/12 : 0) + (licLive? p.inc : 0) - p.uat/12;
+    const prev=cum; cum+=mNet;
+    if(payM===null&&prev<0&&cum>=0) payM=m-1+(0-prev)/(cum-prev);
+    pts.push({m,cum});
+  }
+  const licY1=p.lic*Math.max(0,12-p.licFree), licYr=p.lic*12;
+  const crY1=p.credit*Math.max(0,12-p.licFree)/12, crYr=p.credit;
+  const incY1=p.inc*Math.max(0,12-p.licFree), incYr=p.inc*12;
+  const yearNet=[
+    yearStaff[0]-licY1-p.uat+crY1+incY1-p.impl,
+    yearStaff[1]-licYr-p.uat+crYr+incYr,
+    yearStaff[2]-licYr-p.uat+crYr+incYr];
+  const minY=Math.min(-p.impl,...pts.map(pt=>pt.cum)), maxY=Math.max(0,...pts.map(pt=>pt.cum));
+  const x=m=>L+(m/months)*(W-L-R), y=v=>T+(1-(v-minY)/(maxY-minY||1))*(H-T-B);
+  let path=`M ${x(0)} ${y(-p.impl)}`; pts.forEach(pt=>path+=` L ${x(pt.m)} ${y(pt.cum)}`);
+  const zero=y(0);
+  const ticks=[0,6,12,18,24,30,36].map(m=>`<text x="${x(m)}" y="${H-8}" font-size="11" fill="#5C6B68" text-anchor="middle" font-family="Inter">${m}m</text>`).join('');
+  const payMark=payM!==null?`<line x1="${x(payM)}" x2="${x(payM)}" y1="${T}" y2="${H-B}" stroke="#0C8A7B" stroke-dasharray="4 4"/><circle cx="${x(payM)}" cy="${zero}" r="4.5" fill="#0C8A7B"/>`:'';
+  $('chart').innerHTML=`
+    <line x1="${L}" x2="${W-R}" y1="${zero}" y2="${zero}" stroke="#16211F"/>
+    <path d="${path} L ${x(months)} ${zero} L ${x(0)} ${zero} Z" fill="#0C8A7B" opacity="0.10"/>
+    <path d="${path}" fill="none" stroke="#0C8A7B" stroke-width="2.5"/>
+    ${payMark}${ticks}
+    <text x="${L}" y="${zero-6}" font-size="11" fill="#5C6B68" font-family="Inter">break-even</text>`;
+  const total3=yearNet[0]+yearNet[1]+yearNet[2];
+  $('k3y').textContent=gbp(total3);
+  $('yrsBody').innerHTML=`
+    <tr><td style="font-family:Inter;color:var(--muted)">Staffing saving</td><td class="pos">${gbp(yearStaff[0])}</td><td class="pos">${gbp(yearStaff[1])}</td><td class="pos">${gbp(yearStaff[2])}</td><td class="pos">${gbp(total3)}</td></tr>`;
+}
+
+// ---------- tornado ----------
+function tornado(p, baseSave){
+  const saveFor=(q,volM=1,minsM=1)=>{const t=totals(q,1,volM,minsM);return (t.sqT-t.auT)*q.cost - (q.lic*12+q.uat-q.credit-q.inc*12);};
+  const factors=[
+    {name:'Auto-close rates', calc:m=>saveFor({...p,touchM:p.touchM*m})},
+    {name:'Manual review time', calc:m=>saveFor({...p,excM:p.excM*m})},
+    {name:'Manual handling time', calc:m=>saveFor(p,1,m)},
+    {name:'Volumes', calc:m=>saveFor(p,m,1)},
+    {name:'Cost per FTE', calc:m=>saveFor({...p,cost:p.cost*m})},
+  ];
+  const out=factors.map(f=>({name:f.name, up:f.calc(1.1)-baseSave, down:f.calc(0.9)-baseSave}));
+  const maxAbs=Math.max(...out.map(o=>Math.max(Math.abs(o.up),Math.abs(o.down))),1);
+  out.sort((a,b)=>Math.max(Math.abs(b.up),Math.abs(b.down))-Math.max(Math.abs(a.up),Math.abs(a.down)));
+  $('torn').innerHTML=out.map(o=>{
+    const l=Math.abs(Math.min(o.up,o.down,0))/maxAbs*50, r=Math.max(o.up,o.down,0)/maxAbs*50;
+    return `<div class="trow"><span>${o.name}</span>
+      <div class="ttrack"><div class="tbar neg" style="right:50%;width:${l}%"></div><div class="tbar pos" style="left:50%;width:${r}%"></div></div>
+      <span class="tval">±${gbp(Math.max(Math.abs(o.up),Math.abs(o.down)))}</span></div>`;
+  }).join('');
+}
+
+// ---------- dots ----------
+function dots(container,total,retained){
+  container.innerHTML='';
+  const capped=Math.min(Math.ceil(total),120);
+  const scale=total>120?total/120:1;
+  const keep=retained!==null?retained/scale:null;
+  for(let i=0;i<capped;i++){
+    const d=document.createElement('div');
+    if(keep===null)d.className='dot sq';
+    else if(i+1<=Math.floor(keep))d.className='dot auto';
+    else if(i<keep)d.className='dot part';
+    else d.className='dot gone';
+    container.appendChild(d);
+  }
+  return scale;
+}
+
+// ---------- master calc ----------
+function calc(){
+  $('rampMV').textContent=S.globals.rampM+' mo';
+    $('growthV').textContent=S.globals.growth+'%';
+  
+  $('floorV').textContent=S.globals.floor+'%';
+  const p=params(S.activeScen), t=totals(p);
+
+  let acT=0, mrT=0;
+  S.rows.forEach((r,i)=>{
+    const el=$('sq'+i); if(!el) return;
+    const {sq,au,vol,touch,mode}=t.per[i];
+    const ac=vol*touch, mr=vol-ac; acT+=ac; mrT+=mr;
+    if(mode==='eff'){
+      $('ac'+i).textContent='—';
+      $('mr'+i).textContent=Math.round(vol).toLocaleString('en-GB')+' (streamlined)';
+    } else {
+      $('ac'+i).textContent=Math.round(ac).toLocaleString('en-GB');
+      $('mr'+i).textContent=Math.round(mr).toLocaleString('en-GB');
+    }
+    el.textContent=sq.toFixed(1); $('au'+i).textContent=au.toFixed(1);
+    const red=sq>0?1-au/sq:0;
+    $('bar'+i).style.width=Math.max(0,Math.min(100,red*100))+'%';
+    $('rd'+i).textContent=(red*100).toFixed(0)+'%';
+    if(S.mode==='pkg'){ const vin=tbody.querySelector(`input[data-k="vol"][data-i="${i}"]`); if(vin) vin.value=effVol(r); }
+  });
+  $('tAC').textContent=Math.round(acT).toLocaleString('en-GB');
+  $('tMR').textContent=Math.round(mrT).toLocaleString('en-GB');
+
+  // Final QC display
+  $('qcPassV').textContent=S.qc.pass+'%';
+  const qAC=t.qc.vol*t.qc.pass, qMR=t.qc.vol-qAC;
+  $('qcAC').textContent=Math.round(qAC).toLocaleString('en-GB');
+  $('qcMR').textContent=Math.round(qMR).toLocaleString('en-GB');
+  $('qcSq').textContent=t.qc.sq.toFixed(1);
+  $('qcAu').textContent=t.qc.au.toFixed(1);
+  if(S.mode==='pkg') $('qcVol').value=reportsPerMonth();
+
+  const red=t.sqT?1-t.auT/t.sqT:0, oph=t.auT?t.sqT/t.auT-1:0;
+  const platYr=p.lic*12+p.uat-p.credit-p.inc*12;
+  const grossSave=(t.sqT-t.auT)*p.cost, save=grossSave-platYr;
+  $('tVol').textContent=t.volT.toLocaleString('en-GB');
+  $('tTouch').textContent=(t.blendedTouch*100).toFixed(0)+'% auto-close';
+  $('blendTxt').textContent=(t.blendedTouch*100).toFixed(0)+'%';
+  $('tSq').textContent=t.sqT.toFixed(1); $('tAuto').textContent=t.auT.toFixed(1);
+  $('tRed').textContent=(red*100).toFixed(1)+'%';
+  $('kSq').textContent=t.sqT.toFixed(1); $('kSqHc').textContent=Math.ceil(t.sqT)+' heads rounded';
+  $('kAuto').textContent=t.auT.toFixed(1); $('kAutoHc').textContent=Math.ceil(t.auT)+' heads rounded';
+  $('kRed').textContent=(red*100).toFixed(1)+'%'; $('kRedF').textContent='−'+(t.sqT-t.auT).toFixed(1)+' FTE';
+  $('kOph').textContent='+'+(oph*100).toFixed(0)+'%';
+  $('kSave').textContent=gbp(save)+' / yr';
+  $('kSaveSub').textContent='−'+(t.sqT-t.auT).toFixed(1)+' FTE × '+gbp(p.cost)+' fully loaded';
+
+  const scale=dots($('dotsSq'),t.sqT,null);
+  dots($('dotsAuto'),t.sqT,t.auT);
+  $('rowSq').textContent=t.sqT.toFixed(1)+' FTE'+(scale>1?' (1 block ≈ '+scale.toFixed(1)+' FTE)':'');
+  $('rowAuto').textContent=t.auT.toFixed(1)+' FTE';
+
+  const scen=SCENARIOS.find(s=>s.key===S.activeScen);
+  $('presSummary').textContent=`${scen.name} scenario · ${t.volT.toLocaleString('en-GB')} checks/mo · ${(t.blendedTouch*100).toFixed(0)}% blended auto-close · £${(p.cost).toLocaleString('en-GB')}/FTE · ${p.rampM}-month ramp · ${(S.globals.growth)}% volume growth p.a.`;
+
+  renderScenarios(); drawChart(p); tornado(p,save);
+}
+
+
+// ---------- automation model lock ----------
+function applyLock(){
+  const on = !!S.locked;
+  // Only the Automation model & % column is locked; everything else stays editable
+  document.querySelectorAll('.lockable input, .lockable select').forEach(el=>{
+    if(el.dataset.k==='mode' || el.dataset.k==='touch'){ el.disabled = on; }
+    else { el.disabled = (el.id==='qcVol' && S.mode==='pkg'); }
+  });
+  document.querySelectorAll('.lockable .addbtn, .lockable .rowbtn, .lockable .chk, .lockable .modes button').forEach(el=>{ el.disabled=false; el.style.opacity=''; el.style.pointerEvents=''; });
+  const btn=$('lockBtn');
+  btn.textContent = on? '\u{1F512} Automation model locked' : '\u{1F513} Automation model unlocked';
+  btn.classList.toggle('on', on);
+  document.querySelectorAll('.lockflag').forEach(f=>f.textContent = on? '\u00b7 automation model & % locked':'');
+}
+$('lockBtn').addEventListener('click', ()=>{ S.locked=!S.locked; applyLock(); persist(); });
+
+// ---------- toolbar ----------
+$('presentBtn').addEventListener('click', ()=>{
+  document.body.classList.toggle('present');
+  $('presentBtn').classList.toggle('on');
+});
+$('printBtn').addEventListener('click', ()=>window.print());
+$('resetBtn').addEventListener('click', ()=>{
+  S=DEFAULTS();
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  fullRender(); persist();
+});
+
+// ---------- boot ----------
+function fullRender(){ syncLevers(); syncQc(); renderPkgs(); renderTable(); applyLock(); }
+fullRender();
+restore();
+</script>
+</body>
+</html>
